@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista Form para Configuración de Garantías -->
+    <record id="view_banking_warranty_config_line_form" model="ir.ui.view">
+        <field name="name">banking.warranty.configuration.line.form</field>
+        <field name="model">banking.warranty.configuration.line</field>
+        <field name="arch" type="xml">
+            <form string="Configuración de Garantías">
+                <sheet>
+                    <group>
+                        <group string="Rango de Montos">
+                            <field name="min_amount" widget="monetary" options="{'type': 'number', 'step': 0.01}"/>
+                            <field name="max_amount" widget="monetary" options="{'type': 'number', 'step': 0.01}"/>
+                        </group>
+                        <group string="Requisitos">
+                            <field name="warranty_number" options="{'type': 'number', 'step': 1}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista List para Configuración de Garantías -->
+    <record id="view_banking_warranty_config_line_tree" model="ir.ui.view">
+        <field name="name">banking.warranty.configuration.line.tree</field>
+        <field name="model">banking.warranty.configuration.line</field>
+        <field name="arch" type="xml">
+            <list string="Configuración de Garantías por Rango de Monto">
+                <field name="min_amount" widget="monetary"/>
+                <field name="max_amount" widget="monetary"/>
+                <field name="warranty_number"/>
+            </list>
+        </field>
+    </record>
+</odoo>

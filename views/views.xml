@@ -1,0 +1,60 @@
+<odoo>
+  <data>
+    <!-- explicit list view definition -->
+<!--
+    <record model="ir.ui.view" id="eps_banking.list">
+      <field name="name">eps_banking list</field>
+      <field name="model">eps_banking.eps_banking</field>
+      <field name="arch" type="xml">
+        <list>
+          <field name="name"/>
+          <field name="value"/>
+          <field name="value2"/>
+        </list>
+      </field>
+    </record>
+-->
+
+    <!-- actions opening views on models -->
+<!--
+    <record model="ir.actions.act_window" id="eps_banking.action_window">
+      <field name="name">eps_banking window</field>
+      <field name="res_model">eps_banking.eps_banking</field>
+      <field name="view_mode">list,form</field>
+    </record>
+-->
+
+    <!-- server action to the one above -->
+<!--
+    <record model="ir.actions.server" id="eps_banking.action_server">
+      <field name="name">eps_banking server</field>
+      <field name="model_id" ref="model_eps_banking_eps_banking"/>
+      <field name="state">code</field>
+      <field name="code">
+        action = {
+          "type": "ir.actions.act_window",
+          "view_mode": "list,form",
+          "res_model": model._name,
+        }
+      </field>
+    </record>
+-->
+
+    <!-- Top menu item -->
+<!--
+    <menuitem name="eps_banking" id="eps_banking.menu_root"/>
+-->
+    <!-- menu categories -->
+<!--
+    <menuitem name="Menu 1" id="eps_banking.menu_1" parent="eps_banking.menu_root"/>
+    <menuitem name="Menu 2" id="eps_banking.menu_2" parent="eps_banking.menu_root"/>
+-->
+    <!-- actions -->
+<!--
+    <menuitem name="List" id="eps_banking.menu_1_list" parent="eps_banking.menu_1"
+              action="eps_banking.action_window"/>
+    <menuitem name="Server to list" id="eps_banking" parent="eps_banking.menu_2"
+              action="eps_banking.action_server"/>
+-->
+  </data>
+</odoo>

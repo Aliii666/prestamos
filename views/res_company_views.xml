@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_inherit_caja_ahorro_config" model="ir.ui.view">
+        <field name="name">res.company.form.inherit.caja.ahorro.config</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Insertamos una nueva pestaña dentro del notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Configuración Caja Ahorro">
+                    <group string="Cuentas Contables">
+                        <group>
+                            <field name="disbursement_account_id"/>
+                            <field name="loan_debit_account_id"/>
+                            <field name="loan_credit_account_id"/>
+                            <field name="interest_income_account_id"/>
+                            <field name="interest_expense_account_id"/>
+                        </group>
+
+                        <!-- Configuración de préstamos -->
+                        <group string="Préstamos">
+                            <field name="max_loan_interest_rate"/>
+                        </group>
+
+                    </group>
+
+                    <group string="Configuración de Aportes">
+                        <group>
+                            <field name="contribution_active"
+                                   help="Activo: los socios de esta empresa deben realizar aportes mensuales y se calculan los montos pendientes. Inactivo: no se exigen aportes."/>
+                            <field name="monthly_contribution_amount"
+                                   readonly="not contribution_active"
+                                   help="Monto mensual que debe aportar cada socio. Solo editable si los aportes están activos."/>
+                            <field name="contribution_day"
+                                   string="Día del mes (1 a 31)"
+                                   readonly="not contribution_active"
+                                   help="Día del mes en que se espera el aporte (ej: 1 = primer día de cada mes). Solo editable si los aportes están activos."/>
+                        </group>
+                    </group>
+
+                    <group string="Configuración de Validación de Garantías">
+                        <field name="warranty_validation"/>
+                    </group>
+
+                    <!-- Mostrar configuración de garantías solo si está activa -->
+                    <group string="Configuración de Garantías" invisible="not warranty_validation">
+                        <field name="warranty_config_ids" nolabel="1" context="{'default_company_id': id}"/>
+                    </group>
+                </page>
+                <page string="Aportes">
+                    <field name="contribution_ids" nolabel="1" context="{'default_company_id': id}"/>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

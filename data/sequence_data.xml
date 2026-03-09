@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Secuencia para Transacciones Bancarias -->
+        <record id="seq_banking_transaction" model="ir.sequence">
+            <field name="name">Transacción Bancaria</field>
+            <field name="code">banking.transaction</field>
+            <field name="prefix">TRX/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+            <field name="company_id" eval="False"/>
+            <field name="implementation">standard</field>
+        </record>
+
+        <!-- Secuencia para Préstamos Bancarios -->
+        <record id="seq_banking_loan" model="ir.sequence">
+            <field name="name">Préstamo Bancario</field>
+            <field name="code">banking.loan</field>
+            <field name="prefix">LOAN/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+            <field name="company_id" eval="False"/>
+            <field name="implementation">standard</field>
+        </record>
+
+        <!-- Secuencia para Pagos de Préstamos -->
+        <record id="seq_banking_loan_payment" model="ir.sequence">
+            <field name="name">Pago de Préstamo</field>
+            <field name="code">banking.loan.payment</field>
+            <field name="prefix">PMT/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+            <field name="company_id" eval="False"/>
+            <field name="implementation">standard</field>
+        </record>
+
+        <!-- Secuencia para Cuentas Bancarias (Opcional - si se quiere auto-numeración) -->
+        <record id="seq_banking_account" model="ir.sequence">
+            <field name="name">Cuenta Bancaria</field>
+            <field name="code">banking.account</field>
+            <field name="prefix">BA/%(year)s/</field>
+            <field name="padding">6</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+            <field name="company_id" eval="False"/>
+            <field name="implementation">standard</field>
+        </record>
+
+    </data>
+</odoo>

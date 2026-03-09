@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Tarea Programada: Calcular Intereses Diarios -->
+        <record id="ir_cron_calculate_interest" model="ir.cron">
+            <field name="name">Bancario: Calcular Intereses Diarios</field>
+            <field name="model_id" ref="model_banking_account"/>
+            <field name="state">code</field>
+            <field name="code">model.search([('state', '=', 'active')]).calculate_interest()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="doall" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="priority">5</field>
+            <field name="user_id" ref="base.user_root"/>
+        </record>
+
+        <!-- Tarea Programada: Verificar Pagos Vencidos -->
+        <record id="ir_cron_check_overdue_payments" model="ir.cron">
+            <field name="name">Bancario: Verificar Pagos Vencidos</field>
+            <field name="model_id" ref="model_banking_loan_payment"/>
+            <field name="state">code</field>
+            <field name="code">model.search([('state', '=', 'scheduled')]).check_overdue()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="doall" eval="False"/>
+            <field name="active" eval="True"/>
+            <field name="priority">10</field>
+            <field name="user_id" ref="base.user_root"/>
+        </record>
+
+        <!-- Tarea Programada: Recordatorio de Pagos Próximos (Opcional) -->
+        <record id="ir_cron_payment_reminder" model="ir.cron">
+            <field name="name">Bancario: Recordatorio de Pagos Próximos</field>
+            <field name="model_id" ref="model_banking_loan_payment"/>
+            <field name="state">code</field>
+            <field name="code">
+# Enviar recordatorio para pagos que vencen en los próximos 3 días
+from datetime import timedelta
+today = fields.Date.today()
+reminder_date = today + timedelta(days=3)
+payments = model.search([
+    ('state', '=', 'scheduled'),
+    ('due_date', '&lt;=', reminder_date),
+    ('due_date', '&gt;=', today)
+])
+# Aquí se puede agregar lógica para enviar emails o notificaciones
+# Por ejemplo: payments.send_payment_reminder()
+            </field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="doall" eval="False"/>
+            <field name="active" eval="False"/>
+            <field name="priority">20</field>
+            <field name="user_id" ref="base.user_root"/>
+        </record>
+
+        <!-- Tarea Programada: Resumen Diario de Transacciones (Opcional) -->
+        <record id="ir_cron_daily_summary" model="ir.cron">
+            <field name="name">Bancario: Resumen Diario de Transacciones</field>
+            <field name="model_id" ref="model_banking_transaction"/>
+            <field name="state">code</field>
+            <field name="code">
+# Generar resumen de transacciones del día
+today = fields.Date.today()
+transactions = model.search([
+    ('date', '&gt;=', today),
+    ('date', '&lt;', today + timedelta(days=1)),
+    ('state', '=', 'posted')
+])
+# Aquí se puede implementar lógica para generar reportes
+# Por ejemplo: model.generate_daily_summary(transactions)
+            </field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="doall" eval="False"/>
+            <field name="active" eval="False"/>
+            <field name="priority">25</field>
+            <field name="user_id" ref="base.user_root"/>
+        </record>
+
+    </data>
+</odoo>

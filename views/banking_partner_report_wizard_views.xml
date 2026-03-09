@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vista Formulario del Wizard (dos pasos) -->
+    <record id="view_banking_partner_report_wizard_form" model="ir.ui.view">
+        <field name="name">banking.partner.report.wizard.form</field>
+        <field name="model">banking.partner.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Listado de Socios">
+
+                <!-- Campo de estado (invisible) -->
+                <field name="state" invisible="1"/>
+
+                <!-- ══════════ PASO 1: Parámetros ══════════ -->
+                <group invisible="state != 'draft'">
+                    <group string="Seleccione los parámetros del reporte">
+                        <field name="company_id"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                    </group>
+                </group>
+
+                <!-- ══════════ PASO 2: Vista Previa ══════════ -->
+                <div invisible="state != 'preview'">
+                    <h3 class="mb-2">Vista Previa del Documento</h3>
+
+                    <group string="Información del Reporte">
+                        <field name="company_id" readonly="1"
+                               options="{'no_open': True}"/>
+                        <field name="date_start" readonly="1"/>
+                        <field name="date_end" readonly="1"/>
+                    </group>
+
+                    <field name="account_ids" readonly="1" nolabel="1">
+                        <list string="Socios"
+                              decoration-success="state == 'active'"
+                              decoration-warning="state == 'draft'"
+                              decoration-muted="state in ('suspended', 'closed')">
+                            <field name="name" string="N° Cuenta"/>
+                            <field name="partner_id" string="Socio"/>
+                            <field name="opening_date" string="Fecha Apertura"/>
+                            <field name="account_type" string="Tipo"/>
+                            <field name="balance" widget="monetary"
+                                   string="Saldo" sum="Total Saldo"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'active'"
+                                   decoration-info="state == 'draft'"
+                                   decoration-danger="state == 'suspended'"
+                                   decoration-muted="state == 'closed'"
+                                   string="Estado"/>
+                        </list>
+                    </field>
+                </div>
+
+
+                <footer>
+                    <!-- Paso 1 -->
+                    <button name="action_preview"
+                            string="Ver Vista Previa"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <!-- Paso 2 -->
+                    <button name="action_print_report"
+                            string="Generar PDF"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'preview'"/>
+
+                    <button string="Cancelar"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Acción Window del Wizard -->
+    <record id="action_banking_partner_report_wizard" model="ir.actions.act_window">
+        <field name="name">Listado de Socios</field>
+        <field name="res_model">banking.partner.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vista de Lista de Cuentas Bancarias -->
+    <record id="view_banking_account_list" model="ir.ui.view">
+        <field name="name">banking.account.list</field>
+        <field name="model">banking.account</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state=='closed'" decoration-warning="state=='suspended'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="account_type"/>
+                <field name="balance" sum="Total"/>
+                <field name="pending_contribution_amount"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state=='active'"
+                       decoration-info="state=='draft'"
+                       decoration-danger="state=='suspended'"
+                       decoration-muted="state=='closed'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista de Formulario de Cuentas Bancarias -->
+    <record id="view_banking_account_form" model="ir.ui.view">
+        <field name="name">banking.account.form</field>
+        <field name="model">banking.account</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" string="Activar" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+
+                    <button name="action_suspend" string="Suspender" type="object"
+                            invisible="state != 'active'"/>
+
+                    <button name="action_close" string="Cerrar Cuenta" type="object"
+                            invisible="state not in ['active', 'suspended']"
+                            confirm="¿Está seguro que desea cerrar esta cuenta?"/>
+
+                    <button name="calculate_interest" string="Calcular Interés" type="object"
+                            class="btn-secondary" invisible="state != 'active'"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,closed"/>
+                </header>
+
+                <sheet>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options='{"terminology": "archive"}'/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <!-- Bloquear edición si no es borrador -->
+                            <field name="name"
+                                   placeholder="Número de Cuenta"
+                                   class="eps-border"
+                                   readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="partner_id"
+                                   class="eps-border"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True, 'no_open': True, 'no_edit': True}"/>
+
+                            <field name="account_type"
+                                   class="eps-border"
+                                   readonly="state != 'draft'"/>
+
+                            <field name="currency_id"
+                                   class="eps-border"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True, 'no_open': True, 'no_edit': True}"/>
+
+                            <field name="company_id"
+                                   groups="base.group_multi_company"
+                                   class="eps-border"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True, 'no_open': True, 'no_edit': True}"/>
+                        </group>
+
+                        <group>
+                            <field name="opening_date"
+                                   class="eps-border"
+                                   readonly="state != 'draft'"/>
+
+                            <field name="closing_date"
+                                   invisible="state != 'closed'"
+                                   class="eps-border"
+                                   readonly="state != 'draft'"/>
+
+                            <!-- Balance normalmente debe ser readonly siempre -->
+                            <field name="balance" widget="monetary" class="eps-border" readonly="1"/>
+
+                            <!-- Aportado (año actual) -->
+                            <field name="paid_contribution_amount_year"
+                                widget="monetary"
+                                class="eps-border"
+                                readonly="1"
+                                invisible="state != 'active'"
+                                options="{'currency_field': 'currency_id'}"/>
+
+                            <!-- Pendiente de aportes (año actual) -->
+                            <field name="pending_contribution_amount"
+                                   widget="monetary"
+                                   class="eps-border"
+                                   readonly="1"
+                                   invisible="state != 'active'"
+                                   options="{'currency_field': 'currency_id'}"/>
+                                   
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Configuración de Interés">
+                            <group>
+                                <group>
+                                    <field name="interest_rate"
+                                           class="eps-border"
+                                           readonly="state != 'draft'"/>
+
+                                    <field name="interest_frequency"
+                                           class="eps-border"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="last_interest_date"
+                                           class="eps-border"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Configuración Contable">
+                            <group>
+                                <group>
+                                    <field name="account_journal_id"
+                                           class="eps-border"
+                                           readonly="state != 'draft'"
+                                           options="{'no_open': True, 'no_create': True, 'no_edit': True}"/>
+
+                                    <field name="debit_account_id"
+                                           class="eps-border"
+                                           readonly="state != 'draft'"
+                                           options="{'no_open': True, 'no_create': True, 'no_edit': True}"/>
+                                </group>
+                                <group>
+                                    <field name="credit_account_id"
+                                           class="eps-border"
+                                           readonly="state != 'draft'"
+                                           options="{'no_open': True, 'no_create': True, 'no_edit': True}"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Préstamos">
+                            <field name="loan_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="loan_type"/>
+                                    <field name="principal_amount"/>
+                                    <field name="outstanding_balance"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Transacciones">
+                            <field name="transaction_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="transaction_type"/>
+                                    <field name="amount"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista de Búsqueda de Cuentas Bancarias -->
+    <record id="view_banking_account_search" model="ir.ui.view">
+        <field name="name">banking.account.search</field>
+        <field name="model">banking.account</field>
+        <field name="arch" type="xml">
+            <search string="Cuentas">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="account_type"/>
+                <filter string="Activas" name="active" domain="[('state', '=', 'active')]"/>
+                <filter string="Borradores" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Suspendidas" name="suspended" domain="[('state', '=', 'suspended')]"/>
+                <filter string="Cerradas" name="closed" domain="[('state', '=', 'closed')]"/>
+                <separator/>
+                <filter string="Ahorros" name="savings" domain="[('account_type', '=', 'savings')]"/>
+                <filter string="Corriente" name="checking" domain="[('account_type', '=', 'checking')]"/>
+                <filter string="Empresarial" name="business" domain="[('account_type', '=', 'business')]"/>
+                <separator/>
+                <filter string="Archivadas" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Tipo de Cuenta" name="group_type" context="{'group_by': 'account_type'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Cliente" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Compañía" name="group_company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Vista Kanban de Cuentas Bancarias -->
+    <record id="view_banking_account_kanban" model="ir.ui.view">
+        <field name="name">banking.account.kanban</field>
+        <field name="model">banking.account</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="balance"/>
+                <field name="pending_contribution_amount"/>
+                <field name="state"/>
+                <field name="account_type"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title"><field name="name"/></strong><br/>
+                                    <span><field name="partner_id"/></span>
+                                </div>
+                                <span class="float-end badge text-bg-secondary">
+                                    <field name="account_type"/>
+                                </span>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <strong>Saldo: <field name="balance" widget="monetary"/></strong><br/>
+                                <strong>Pendiente: <field name="pending_contribution_amount" widget="monetary"/></strong>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <span class="badge" t-att-class="record.state.raw_value == 'active' ? 'text-bg-success' : 'text-bg-warning'">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Acción de Cuentas Bancarias -->
+    <record id="action_banking_account" model="ir.actions.act_window">
+        <field name="name">Cuentas Bancarias</field>
+        <field name="res_model">banking.account</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear una nueva cuenta bancaria
+            </p>
+            <p>
+                Las cuentas bancarias le permiten gestionar los fondos de sus clientes,
+                calcular intereses automáticamente y mantener una integración completa
+                con la contabilidad.
+            </p>
+        </field>
+    </record>
+
+</odoo>

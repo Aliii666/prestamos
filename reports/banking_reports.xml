@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Acción de Reporte: Listado de Socios -->
+    <record id="action_report_banking_partner_list" model="ir.actions.report">
+        <field name="name">Listado de Socios</field>
+        <field name="model">banking.partner.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">eps_banking.report_banking_partner_list</field>
+        <field name="report_file">eps_banking.report_banking_partner_list</field>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Template: Listado de Socios -->
+    <template id="report_banking_partner_list">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+
+                        <h2>Listado de Socios</h2>
+
+                        <!-- Encabezado del reporte -->
+                        <div class="row mt-3 mb-4">
+                            <div class="col-6">
+                                <strong>Compañía:</strong>
+                                <span t-field="wizard.company_id"/><br/>
+                                <strong>Fecha Inicio:</strong>
+                                <span t-field="wizard.date_start"/><br/>
+                                <strong>Fecha Fin:</strong>
+                                <span t-field="wizard.date_end"/>
+                            </div>
+                        </div>
+
+                        <!-- Tabla de cuentas/socios -->
+                        <t t-set="accounts" t-value="wizard.get_accounts()"/>
+
+                        <table class="table table-sm table-bordered mt-2">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th class="text-center" style="width:5%">#</th>
+                                    <th style="width:18%">N° Cuenta</th>
+                                    <th style="width:30%">Socio</th>
+                                    <th style="width:15%">Fecha Apertura</th>
+                                    <th style="width:12%">Tipo</th>
+                                    <th class="text-end" style="width:12%">Saldo</th>
+                                    <th class="text-center" style="width:8%">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="counter" t-value="0"/>
+                                <t t-foreach="accounts" t-as="account">
+                                    <t t-set="counter" t-value="counter + 1"/>
+                                    <tr>
+                                        <td class="text-center">
+                                            <span t-esc="counter"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="account.name"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="account.partner_id"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="account.opening_date"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="account.account_type"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-field="account.balance"
+                                                  t-options='{"widget": "monetary", "display_currency": account.currency_id}'/>
+                                        </td>
+                                        <td class="text-center">
+                                            <span t-field="account.state"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-if="not accounts">
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">
+                                            No se encontraron socios en el rango de fechas indicado.
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="5" class="text-end">Total socios: <t t-esc="len(accounts)"/></td>
+                                    <td class="text-end">
+                                        <span t-esc="sum(accounts.mapped('balance'))"
+                                              t-options='{"widget": "monetary", "display_currency": wizard.company_id.currency_id}'/>
+                                    </td>
+                                    <td/>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <div class="oe_structure"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Acción de Reporte: Estado de Cuenta -->
+
+    <record id="action_report_banking_account_statement" model="ir.actions.report">
+        <field name="name">Estado de Cuenta</field>
+        <field name="model">banking.account</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">eps_banking.report_banking_account_statement</field>
+        <field name="report_file">eps_banking.report_banking_account_statement</field>
+        <field name="binding_model_id" ref="model_banking_account"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Template para Estado de Cuenta -->
+    <template id="report_banking_account_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="account">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        
+                        <h2>Estado de Cuenta</h2>
+                        
+                        <!-- Información de la Cuenta -->
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Número de Cuenta:</strong> <span t-field="account.name"/><br/>
+                                <strong>Cliente:</strong> <span t-field="account.partner_id"/><br/>
+                                <strong>Tipo de Cuenta:</strong> <span t-field="account.account_type"/><br/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Fecha de Apertura:</strong> <span t-field="account.opening_date"/><br/>
+                                <strong>Estado:</strong> <span t-field="account.state"/><br/>
+                                <strong>Moneda:</strong> <span t-field="account.currency_id"/><br/>
+                            </div>
+                        </div>
+                        
+                        <!-- Saldos -->
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <h4>Saldo Actual: <span t-field="account.balance" t-options='{"widget": "monetary", "display_currency": account.currency_id}'/></h4>
+                            </div>
+                        </div>
+                        
+                        <!-- Transacciones -->
+                        <h3 class="mt-4">Últimas Transacciones</h3>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Referencia</th>
+                                    <th>Tipo</th>
+                                    <th>Descripción</th>
+                                    <th class="text-end">Monto</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="account.transaction_ids.sorted(key=lambda r: r.date, reverse=True)[:20]" t-as="transaction">
+                                    <tr>
+                                        <td><span t-field="transaction.date"/></td>
+                                        <td><span t-field="transaction.name"/></td>
+                                        <td><span t-field="transaction.transaction_type"/></td>
+                                        <td><span t-field="transaction.description"/></td>
+                                        <td class="text-end">
+                                            <span t-field="transaction.amount" t-options='{"widget": "monetary", "display_currency": transaction.currency_id}'/>
+                                        </td>
+                                        <td><span t-field="transaction.state"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        
+                        <div class="oe_structure"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Acción de Reporte: Calendario de Amortización -->
+    <record id="action_report_banking_loan_schedule" model="ir.actions.report">
+        <field name="name">Calendario de Amortización</field>
+        <field name="model">banking.loan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">eps_banking.report_banking_loan_schedule</field>
+        <field name="report_file">eps_banking.report_banking_loan_schedule</field>
+        <field name="binding_model_id" ref="model_banking_loan"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Template para Calendario de Amortización -->
+    <template id="report_banking_loan_schedule">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="loan">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        
+                        <h2>Calendario de Amortización</h2>
+                        
+                        <!-- Información del Préstamo -->
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Número de Préstamo:</strong> <span t-field="loan.name"/><br/>
+                                <strong>Cliente:</strong> <span t-field="loan.partner_id"/><br/>
+                                <strong>Tipo de Préstamo:</strong> <span t-field="loan.loan_type"/><br/>
+                                <strong>Estado:</strong> <span t-field="loan.state"/><br/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Monto Principal:</strong> <span t-field="loan.principal_amount" t-options='{"widget": "monetary", "display_currency": loan.currency_id}'/><br/>
+                                <strong>Tasa de Interés:</strong> <span t-field="loan.interest_rate"/>%<br/>
+                                <strong>Plazo:</strong> <span t-field="loan.term_months"/> meses<br/>
+                                <strong>Fecha de Inicio:</strong> <span t-field="loan.start_date"/><br/>
+                            </div>
+                        </div>
+                        
+                        <!-- Resumen -->
+                        <div class="row mt-4">
+                            <div class="col-4">
+                                <strong>Pago Mensual:</strong><br/>
+                                <h4><span t-field="loan.monthly_payment" t-options='{"widget": "monetary", "display_currency": loan.currency_id}'/></h4>
+                            </div>
+                            <div class="col-4">
+                                <strong>Interés Total:</strong><br/>
+                                <h4><span t-field="loan.total_interest" t-options='{"widget": "monetary", "display_currency": loan.currency_id}'/></h4>
+                            </div>
+                            <div class="col-4">
+                                <strong>Monto Total:</strong><br/>
+                                <h4><span t-field="loan.total_amount" t-options='{"widget": "monetary", "display_currency": loan.currency_id}'/></h4>
+                            </div>
+                        </div>
+                        
+                        <!-- Tabla de Pagos -->
+                        <h3 class="mt-4">Calendario de Pagos</h3>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Fecha de Vencimiento</th>
+                                    <th class="text-end">Pago Total</th>
+                                    <th class="text-end">Principal</th>
+                                    <th class="text-end">Interés</th>
+                                    <th class="text-end">Saldo Pendiente</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="payment_number" t-value="0"/>
+                                <t t-foreach="loan.payment_ids.sorted(key=lambda r: r.due_date)" t-as="payment">
+                                    <t t-set="payment_number" t-value="payment_number + 1"/>
+                                    <tr>
+                                        <td><span t-esc="payment_number"/></td>
+                                        <td><span t-field="payment.due_date"/></td>
+                                        <td class="text-end">
+                                            <span t-field="payment.payment_amount" t-options='{"widget": "monetary", "display_currency": payment.currency_id}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-field="payment.principal_amount" t-options='{"widget": "monetary", "display_currency": payment.currency_id}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-field="payment.interest_amount" t-options='{"widget": "monetary", "display_currency": payment.currency_id}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-field="payment.outstanding_balance" t-options='{"widget": "monetary", "display_currency": payment.currency_id}'/>
+                                        </td>
+                                        <td><span t-field="payment.state"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2">TOTALES</th>
+                                    <th class="text-end">
+                                        <span t-esc="sum(loan.payment_ids.mapped('payment_amount'))" 
+                                              t-options='{"widget": "monetary", "display_currency": loan.currency_id}'/>
+                                    </th>
+                                    <th class="text-end">
+                                        <span t-esc="sum(loan.payment_ids.mapped('principal_amount'))" 
+                                              t-options='{"widget": "monetary", "display_currency": loan.currency_id}'/>
+                                    </th>
+                                    <th class="text-end">
+                                        <span t-esc="sum(loan.payment_ids.mapped('interest_amount'))" 
+                                              t-options='{"widget": "monetary", "display_currency": loan.currency_id}'/>
+                                    </th>
+                                    <th colspan="2"></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        
+                        <div class="oe_structure"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Menú para Reportes -->
+    <!-- <menuitem id="menu_banking_report_account_statement" 
+       -           name="Estados de Cuenta"
+       -           parent="menu_banking_reports"
+       -           action="action_report_banking_account_statement"
+       -           sequence="10"/> -->
+
+</odoo>

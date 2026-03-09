@@ -1,0 +1,15 @@
+.eps-border {
+    border: 1px solid #bbb;
+    padding: 2.5px;
+    border-radius: 3px;
+    background-color: #fdfdfd;
+    margin-bottom: 2px;
+}
+
+.eps-border-group {
+    border: 1px solid #ccc;
+    padding: 2.5px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    background-color: #fafafa;
+}

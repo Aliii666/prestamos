@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vista de Lista de Pagos de Préstamos -->
+    <record id="view_banking_loan_payment_list" model="ir.ui.view">
+        <field name="name">banking.loan.payment.list</field>
+        <field name="model">banking.loan.payment</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state=='overdue'" decoration-success="state=='paid'">
+                <field name="name"/>
+                <field name="loan_id"/>
+                <field name="due_date"/>
+                <field name="payment_date"/>
+                <field name="payment_amount" sum="Total"/>
+                <field name="principal_amount" sum="Total Principal"/>
+                <field name="interest_amount" sum="Total Interés"/>
+                <field name="late_fee" sum="Total Mora"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="state" widget="badge" 
+                       decoration-success="state=='paid'"
+                       decoration-warning="state=='scheduled'"
+                       decoration-danger="state=='overdue'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <button name="action_pay" string="Pagar" type="object" 
+                        invisible="state not in ['scheduled', 'overdue']" icon="fa-money"
+                        groups="eps_banking.group_banking_manager"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista de Formulario de Pagos de Préstamos -->
+    <record id="view_banking_loan_payment_form" model="ir.ui.view">
+        <field name="name">banking.loan.payment.form</field>
+        <field name="model">banking.loan.payment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_pay" string="Procesar Pago" type="object" 
+                            class="btn-primary" invisible="state not in ['scheduled', 'overdue']"
+                            groups="eps_banking.group_banking_manager"/>
+                    <button name="action_cancel" string="Cancelar" type="object" 
+                            invisible="state != 'scheduled'"
+                            groups="eps_banking.group_banking_manager"
+                            confirm="¿Está seguro que desea cancelar este pago programado?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="scheduled,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="loan_id" readonly="1"/>
+                            <field name="due_date"/>
+                            <field name="payment_date" readonly="1" invisible="not payment_date"/>
+                        </group>
+                        <group>
+                            <field name="payment_amount" widget="monetary"/>
+                            <field name="principal_amount" widget="monetary"/>
+                            <field name="interest_amount" widget="monetary"/>
+                            <field name="late_fee" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="outstanding_balance" widget="monetary"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="transaction_id" readonly="1" invisible="not transaction_id"/>
+                            <field name="move_id" readonly="1" invisible="not move_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista de Búsqueda de Pagos -->
+    <record id="view_banking_loan_payment_search" model="ir.ui.view">
+        <field name="name">banking.loan.payment.search</field>
+        <field name="model">banking.loan.payment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="loan_id"/>
+                <filter string="Programados" name="scheduled" domain="[('state', '=', 'scheduled')]"/>
+                <filter string="Pagados" name="paid" domain="[('state', '=', 'paid')]"/>
+                <filter string="Vencidos" name="overdue" domain="[('state', '=', 'overdue')]"/>
+                <filter string="Cancelados" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Vence Esta Semana" name="due_this_week" 
+                        domain="[('due_date', '&gt;=', (context_today() - datetime.timedelta(days=context_today().weekday())).strftime('%Y-%m-%d')),
+                                 ('due_date', '&lt;=', (context_today() + datetime.timedelta(days=6-context_today().weekday())).strftime('%Y-%m-%d'))]"/>
+                <filter string="Vence Este Mes" name="due_this_month" 
+                        domain="[('due_date', '&gt;=', (context_today().replace(day=1)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter string="Préstamo" name="group_loan" context="{'group_by': 'loan_id'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Fecha de Vencimiento" name="group_due_date" context="{'group_by': 'due_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Vista Kanban de Pagos -->
+    <record id="view_banking_loan_payment_kanban" model="ir.ui.view">
+        <field name="name">banking.loan.payment.kanban</field>
+        <field name="model">banking.loan.payment</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="loan_id"/>
+                <field name="due_date"/>
+                <field name="payment_amount"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title"><field name="name"/></strong><br/>
+                                    <span><field name="loan_id"/></span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <strong><field name="payment_amount" widget="monetary"/></strong><br/>
+                                Vence: <field name="due_date"/>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <span class="badge" t-att-class="record.state.raw_value == 'paid' ? 'text-bg-success' : (record.state.raw_value == 'overdue' ? 'text-bg-danger' : 'text-bg-warning')">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Vista Calendar de Pagos -->
+    <record id="view_banking_loan_payment_calendar" model="ir.ui.view">
+        <field name="name">banking.loan.payment.calendar</field>
+        <field name="model">banking.loan.payment</field>
+        <field name="arch" type="xml">
+            <calendar string="Calendario de Pagos" date_start="due_date" color="state" mode="month">
+                <field name="name"/>
+                <field name="loan_id"/>
+                <field name="payment_amount"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Acción de Pagos de Préstamos -->
+    <record id="action_banking_loan_payment" model="ir.actions.act_window">
+        <field name="name">Pagos de Préstamos</field>
+        <field name="res_model">banking.loan.payment</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
+        <field name="context">{'search_default_scheduled': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay pagos programados
+            </p>
+            <p>
+                Los pagos se generan automáticamente al desembolsar un préstamo.
+            </p>
+        </field>
+    </record>
+
+    <!-- Acción para Pagos Vencidos -->
+    <record id="action_banking_loan_payment_overdue" model="ir.actions.act_window">
+        <field name="name">Pagos Vencidos</field>
+        <field name="res_model">banking.loan.payment</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_overdue': 1}</field>
+        <field name="domain">[('state', '=', 'overdue')]</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="eps_view_partner_form" model="ir.ui.view">
+        <field name="name">eps.res.partner.form</field>
+        <field name="model">res.partner</field>
+        <field name="priority" eval="1"/>
+        <field name="arch" type="xml">
+            <form string="Partners">
+            <sheet>
+                <div class="oe_button_box" name="button_box"/>
+                <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger" invisible="active"/>
+                <div class="mb8">
+                    <div class="d-flex gap-3">
+                        <field name="image_1920" widget="contact_image" options="{'preview_image': 'avatar_128', 'size': [130,130], 'img_class': 'rounded border'}"/>
+                        <field name="avatar_128" invisible="1"/> <div class="d-flex flex-column flex-grow-1">
+                            <field name="company_type" widget="radio" options="{'horizontal': true}" invisible="1"/>
+                            <h1 class="mb-0 w-md-75">
+                                <field options="{'line_breaks': False}" widget="text" class="text-break d-block" name="name" default_focus="1" placeholder="ejem Importadora Comercial" invisible="not is_company" required="type == 'contact'"/>
+                                <field options="{'line_breaks': False}" widget="text" class="text-break d-block" name="name" default_focus="1" placeholder="ejem Juan Pérez" invisible="is_company" required="type == 'contact'"/>
+                            </h1>
+                            <div class="d-flex align-items-baseline w-md-50">
+                                <i class="fa fa-fw me-1 fa-envelope text-primary" title="Email"/>
+                                <field name="email" class="w-100 eps-border" widget="email" required="user_ids" placeholder="Email"/>
+                            </div>
+                            <div class="d-flex align-items-baseline w-md-50">
+                                <i class="fa fa-fw me-1 fa-phone text-primary" title="Teléfono"/>
+                                <field name="phone" class="w-100 eps-border" widget="phone" placeholder="Teléfono"/>
+                            </div>
+                            <div class="d-flex align-items-baseline w-md-75 gap-2 mt-2">
+                                <div class="d-flex flex-column w-50">
+                                    <group>
+                                        <field name="tipo_id" class="w-100 eps-border" widget="selection"/>
+                                    </group>
+                                </div>
+                                <div class="d-flex flex-column w-50">
+                                    <group>
+                                        <field name="identifier" class="w-100 eps-border"/>
+                                    </group>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <group>
+                    <group>
+                        <!-- Ocultamos parent_id original para no afectar flujos base de Odoo accidentalmente, pero ya no lo usamos en la UI -->
+                        <field name="parent_id" invisible="1"/>
+                        <field name="employer_id"
+                            widget="res_partner_many2one"
+                            placeholder="Ej: Universidad UTE, Municipio de Quito..."
+                            domain="[('is_company', '=', True)]"
+                            context="{'default_is_company': True, 'show_address': False}"
+                            invisible="is_company" class="eps-border"/>
+                        <span class="o_form_label o_td_label o_address_type" name="address_name">
+                            <span invisible="not is_company">Dirección</span>
+                            <span invisible="is_company">Dirección del Socio</span>
+                        </span>
+                        <div class="o_address_format eps-border">
+                            <field name="street" placeholder="Calle..." class="o_address_street"/>
+                            <field name="street2" placeholder="Calle 2..." class="o_address_street"/>
+                            <field name="city" placeholder="Ciudad" class="o_address_city"/>
+                            <field name="state_id" placeholder="Provincia" class="o_address_state"
+                                options="{'no_open': True, 'no_quick_create': True}"
+                                context="{'country_id': country_id, 'default_country_id': country_id, 'zip': zip}"/>
+                            <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                            <div name="partner_address_country" class="d-flex justify-content-between">
+                                <field name="country_id" placeholder="País" class="o_address_country"
+                                    options='{"no_open": True, "no_create": True}'/>
+                            </div>
+                        </div>
+                    </group>
+                    <group>
+                        <field name="function" placeholder="ejem Director de ventas" invisible="is_company" class="eps-border"/>
+                        <field name="vat" placeholder="ejem BE0477472701" invisible="1" class="eps-border"/>
+                        <field name="website" string="Sitio web" widget="url" placeholder="ejem https://www.odoo.com" class="eps-border"/>
+                        
+                        <field name="lang" invisible="0" class="eps-border"/>
+                        
+                        <field name="category_id" widget="many2many_tags" options="{'color_field': 'color'}"
+                               placeholder='ejem. "Socio", "VIP", "Consultoria", ...' class="eps-border"/>
+                    </group>
+                </group>
+                <div class="d-flex">
+                    <field name="properties" nolabel="1" columns="2"/>
+                </div>
+
+                <notebook colspan="4">
+                    <page string="Información del cliente" autofocus="autofocus">
+                        <group colspan="2">
+                        <!-- company_id: campo técnico de multi-empresa, oculto para no confundir al usuario -->
+                        <field name="company_id" invisible="1"
+                               groups="base.group_multi_company"
+                               options="{'no_create': True, 'no_open': True, 'no_edit': True}"/>
+                        </group>
+                        <group>
+                            <group string="General" name="eps_general">
+                                <field name="incoming_date"/>
+                                <field name="birth_date"/>
+                                <field name="age"/>
+                                <field name="gender"/>
+                                <field name="gender_other"
+                                       invisible="gender != 'other'"
+                                       placeholder="Especifique su género..."
+                                       required="gender == 'other'"/>
+                            </group>
+                            <group string="Adicional" name="eps_additional">
+                                <field name="eps_customer"/>
+                                <field name="elderly"/>
+                                <field name="disability"/>
+                                <field name="household_head"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page string="Contactos" name="contact_addresses">
+                        <field name="child_ids" mode="kanban" context="{'default_parent_id': id, 'default_lang': lang, 'default_type': 'contact'}">
+                            <kanban color="color">
+                                <field name="color"/>
+                                <field name="type"/>
+                                <field name="is_company"/>
+                                <templates>
+                                    <t t-name="card" class="flex-row">
+                                        <aside class="o_kanban_aside_full">
+                                            <field name="avatar_128" class="o_kanban_image_fill w-100" widget="image" options="{'img_class': 'object-fit-cover'}" alt="Contact image" invisible="type != 'contact'"/>
+                                            <field name="avatar_128" class="o_kanban_image_fill w-100" widget="image" options="{'img_class': 'object-fit-contain p-2'}" alt="Contact image" invisible="type == 'contact'"/>
+                                        </aside>
+                                        <main class="ps-2 ps-md-0">
+                                            <field name="name" invisible="not name" class="fw-bold"/>
+                                            <field name="type" invisible="name" class="fw-bold"/>
+                                            <div t-if="record.email.raw_value" class="text-truncate">
+                                                <i class="fa fa-fw me-1 fa-envelope text-primary" title="Email"/>
+                                                <field name="email"/>
+                                            </div>
+                                            <div t-if="record.phone.raw_value">
+                                                <i class="fa fa-fw me-1 fa-phone text-primary" title="Teléfono"/>
+                                                <field name="phone"/>
+                                            </div>
+                                            <div invisible="not function or is_company">
+                                                <i class="fa fa-fw me-1 fa-suitcase text-primary" title="Cargo"/>
+                                                <field name="function"/>
+                                            </div>
+                                            <div t-if="record.type.raw_value != 'contact' and (record.city.raw_value or record.country_id.raw_value)">
+                                                <i class="fa fa-fw me-1 fa-map-marker text-primary" title="Ubicación"/>
+                                                <field name="city"/>
+                                                <span t-if="record.city.raw_value and record.country_id.raw_value">, </span>
+                                                <field name="country_id"/>
+                                            </div>
+                                        </main>
+                                    </t>
+                                </templates>
+                            </kanban>
+                            <form string="Contacto / Dirección">
+                                <sheet>
+                                    <field name="type" required="1" widget="radio" options="{'horizontal': true}"/>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <field name="image_1920" widget="contact_image" nolabel="1" options="{'preview_image': 'avatar_128', 'size': [100,100], 'img_class': 'rounded border'}"/>
+                                        <div class="flex-grow-1">
+                                            <h3>
+                                                <field name="name" class="d-block" string="Name" default_focus="1" required="type == 'contact'" placeholder="ejem Juan Pérez"/>
+                                            </h3>
+                                            <div class="row flex-row">
+                                                <div class="d-flex align-items-baseline">
+                                                    <i class="fa fa-fw me-1 fa-envelope text-primary" title="Email"/>
+                                                    <field name="email" widget="email" class="w-100" context="{'gravatar_image': True}" required="user_ids" placeholder="Email"/>
+                                                </div>
+                                                <div class="d-flex align-items-baseline">
+                                                    <i class="fa fa-fw me-1 fa-phone text-primary" title="Teléfono"/>
+                                                    <field name="phone" widget="phone" class="w-100" placeholder="Teléfono 2"/>
+                                                </div>
+                                                <div invisible="is_company or type != 'contact'" class="d-flex align-items-baseline">
+                                                    <!-- Cargo (function) eliminado: no aplica para contactos familiares EPS -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <group name="contact_extra_info">
+                                        <group string="Información de contacto">
+                                            <!-- Parentesco: solo visible para tipo Contacto -->
+                                            <field name="parentesco" invisible="type != 'contact'"
+                                                   placeholder="Seleccione parentesco"/>
+                                        </group>
+                                        <group string="Dirección">
+                                            <div class="o_address_format" name="div_address">
+                                                <field name="street" placeholder="Calle principal..." class="o_address_street"/>
+                                                <field name="street2" placeholder="Referencia / calle secundaria..." class="o_address_street"/>
+                                                <field name="city" placeholder="Ciudad" class="o_address_city"/>
+                                                <field name="state_id" class="o_address_state" placeholder="Provincia"
+                                                       options="{'no_open': True, 'no_quick_create': True}"
+                                                       context="{'country_id': country_id, 'default_country_id': country_id}"/>
+                                                <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                                <field name="country_id" placeholder="País" class="o_address_country"
+                                                       options='{"no_open": True, "no_create": True}'/>
+                                            </div>
+                                        </group>
+                                    </group>
+                                    <group>
+                                        <field name="company_id" invisible="1"/>
+                                        <label for="comment"/>
+                                        <field name="comment" options="{'height': 100}" placeholder="Notas internas..." nolabel="1"/>
+                                    </group>
+                                    <field name="lang" invisible="True"/>  </sheet>
+                            </form>
+                        </field>
+                    </page>
+                    <page name='sales_purchases' string="Sales &amp; Purchase" invisible="1">
+                        <group name="container_row_2">
+                            <group string="Sales" name="sale" priority="1">
+                                <field name="user_id" widget="many2one_avatar_user" domain="[('share', '=', False)]"/>
+                            </group>
+                            <group string="Purchase" name="purchase" priority="2">
+                            </group>
+                            <group name="misc" string="Misc">
+                                <field name="company_registry_placeholder" invisible="1"/> <field name="company_registry" invisible="parent_id or not is_company" options="{'placeholder_field': 'company_registry_placeholder'}"/>
+                                <field name="ref" string="Reference"/>
+                                <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" readonly="parent_id" force_save="1" placeholder="Visible to all"/>
+                                <field name="company_id" invisible="1"/> <field name="industry_id" invisible="not is_company" options="{'no_create': True}"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page name='internal_notes' string="Notas">
+                        <field name="comment" placeholder="Notas internas..."/>
+                        <group name="warnings"/>
+                    </page>
+
+                    <!-- Pestaña: Aportes de membresía del socio -->
+                    <page string="Aportes" invisible="not eps_customer">
+                        <p style="color:#888; font-style:italic; margin:4px 0 10px 0;">
+                            Aportes de membresía registrados para este socio. Son independientes de los pagos de crédito.
+                        </p>
+                        <field name="contribution_ids" readonly="1" nolabel="1"
+                               context="{'default_partner_id': id}">
+                            <list create="0" delete="0" edit="0"
+                                  decoration-info="type_=='extra'"
+                                  decoration-muted="type_=='normal'">
+                                <field name="date_display" string="Fecha"/>
+                                <field name="name" string="Descripción"/>
+                                <field name="type_" widget="badge"
+                                       decoration-info="type_=='extra'"
+                                       decoration-secondary="type_=='normal'"/>
+                                <field name="amount" sum="Total Aportes"/>
+                            </list>
+                        </field>
+                    </page>
+
+                    <!-- Pestaña: Historial de transacciones del socio -->
+                    <page string="Movimientos" invisible="not eps_customer">
+                        <p style="color:#888; font-style:italic; margin:4px 0 10px 0;">
+                            Historial de todos los movimientos bancarios del socio.
+                        </p>
+                        <field name="banking_transaction_ids" readonly="1" nolabel="1">
+                            <list create="0" delete="0" edit="0"
+                                  decoration-success="transaction_type == 'deposit' or transaction_type == 'transfer_in'"
+                                  decoration-info="transaction_type == 'contribution'"
+                                  decoration-warning="transaction_type == 'loan_disbursement'"
+                                  decoration-muted="state == 'cancelled'">
+                                <field name="date" string="Fecha"/>
+                                <field name="name" string="Referencia"/>
+                                <field name="transaction_type" widget="badge"
+                                       decoration-info="transaction_type in ['contribution', 'capital_prepayment']"
+                                       decoration-success="transaction_type in ['deposit','transfer_in','interest']"
+                                       decoration-warning="transaction_type in ['loan_disbursement','loan_payment']"
+                                       decoration-danger="transaction_type in ['withdrawal','transfer','fee']"/>
+                                <field name="amount" sum="Total"/>
+                                <field name="state" widget="badge"
+                                       decoration-success="state == 'posted'"
+                                       decoration-warning="state == 'draft'"
+                                       decoration-muted="state == 'cancelled'"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista de Lista Personalizada para Socios -->
+    <record id="eps_view_partner_tree" model="ir.ui.view">
+        <field name="name">eps.res.partner.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Socios" decoration-danger="not employer_id">
+                <!-- Icono de avatar con letra/foto -->
+                <field name="avatar_128" widget="image" class="oe_avatar" options="{'size': [30, 30]}" nolabel="1"/>
+                <!-- Mostramos solo el nombre (no display_name que incluye a la empresa padre) -->
+                <field name="name" string="Nombre de Socio"/>
+                <field name="email" string="Correo electrónico"/>
+                <field name="phone" string="Teléfono" class="o_force_ltr"/>
+                <field name="country_id" string="País"/>
+                <!-- employer_id (Organización donde trabaja), en reemplazo de parent_id -->
+                <field name="employer_id" string="Organización/Institución"/>
+            </list>
+        </field>
+    </record>
+
+<!-- Vista Custom Search - FILTRO DIRECTO SIN CAMPO COMPUTED -->
+    <record id="eps_view_partner_search" model="ir.ui.view">
+        <field name="name">eps.res.partner.search</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <!-- FILTRO DIRECTO: usa domain simple, sin depender de campo computed -->
+                <filter string="Sin organización asignada" 
+                        name="no_organization" 
+                        domain="[('employer_id', '=', False)]" 
+                        context="{'search_default_no_organization': 1}"
+                        help="Muestra TODOS los socios sin organización (ignora filtro de empresa)"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_res_partner" model="ir.actions.act_window">
+        <field name="name">Socios</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_company', '=', False), ('is_in_active_company', '=', True)]</field>
+        <field name="context">{'search_default_active': 1}</field>
+    </record>
+
+    <record id="action_res_partner_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="10"/>
+        <field name="view_mode">list</field>
+        <field name="act_window_id" ref="action_res_partner"/>
+        <!-- Forzamos usar nuestra vista tree en lugar de base.view_partner_tree -->
+        <field name="view_id" ref="eps_view_partner_tree"/>
+    </record>
+
+    <record id="action_res_partner_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="20"/>
+        <field name="view_mode">form</field>
+        <field name="act_window_id" ref="action_res_partner"/>
+        <field name="view_id" ref="eps_view_partner_form"/>
+    </record>
+
+</odoo>

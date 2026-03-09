@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Categoría del Módulo -->
+    <record id="module_category_banking" model="ir.module.category">
+        <field name="name">Bancario</field>
+        <field name="description">Gestión de operaciones bancarias</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <record model="res.groups.privilege" id="res_groups_privilege_banking">
+        <field name="name">Bancario</field>
+        <field name="sequence">10</field>
+        <field name="category_id" ref="module_category_banking"/>
+    </record>
+
+    <!-- Grupos de Seguridad -->
+    <record id="group_banking_user" model="res.groups">
+        <field name="name">Usuario Bancario</field>
+        <field name="privilege_id" ref="res_groups_privilege_banking"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Puede ver y crear transacciones básicas</field>
+    </record>
+
+    <record id="group_banking_manager" model="res.groups">
+        <field name="name">Gerente Bancario</field>
+        <field name="privilege_id" ref="res_groups_privilege_banking"/>
+        <field name="implied_ids" eval="[(4, ref('group_banking_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Puede gestionar cuentas y aprobar préstamos pequeños</field>
+    </record>
+
+    <record id="group_banking_director" model="res.groups">
+        <field name="name">Director Bancario</field>
+        <field name="privilege_id" ref="res_groups_privilege_banking"/>
+        <field name="implied_ids" eval="[(4, ref('group_banking_manager'), (4, ref('account.group_account_user')))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Acceso completo a todas las funciones bancarias</field>
+    </record>
+
+    <!-- Reglas de Registro Multi-Compañía -->
+    
+    <!-- Regla para Cuentas Bancarias -->
+    <record id="banking_account_company_rule" model="ir.rule">
+        <field name="name">Cuenta Bancaria: multi-compañía</field>
+        <field name="model_id" ref="model_banking_account"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- Regla para Transacciones Bancarias -->
+    <record id="banking_transaction_company_rule" model="ir.rule">
+        <field name="name">Transacción Bancaria: multi-compañía</field>
+        <field name="model_id" ref="model_banking_transaction"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- Regla para Préstamos -->
+    <record id="banking_loan_company_rule" model="ir.rule">
+        <field name="name">Préstamo Bancario: multi-compañía</field>
+        <field name="model_id" ref="model_banking_loan"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- Regla para Pagos de Préstamos -->
+    <record id="banking_loan_payment_company_rule" model="ir.rule">
+        <field name="name">Pago de Préstamo: multi-compañía</field>
+        <field name="model_id" ref="model_banking_loan_payment"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- Regla para Aprobaciones de Préstamos -->
+    <record id="banking_loan_approval_company_rule" model="ir.rule">
+        <field name="name">Aprobación de Préstamo: multi-compañía</field>
+        <field name="model_id" ref="model_banking_loan_approval"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- Regla para Configuración de Intereses -->
+    <record id="banking_interest_config_company_rule" model="ir.rule">
+        <field name="name">Configuración de Intereses: multi-compañía</field>
+        <field name="model_id" ref="model_banking_interest_config"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- Reglas Adicionales de Acceso por Grupo -->
+    
+    <!-- Usuario puede ver solo sus propias transacciones -->
+    <record id="banking_transaction_user_own_rule" model="ir.rule">
+        <field name="name">Transacciones: usuarios ven solo las suyas</field>
+        <field name="model_id" ref="model_banking_transaction"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_banking_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Gerente y Director pueden ver todas las transacciones -->
+    <record id="banking_transaction_manager_all_rule" model="ir.rule">
+        <field name="name">Transacciones: gerentes y directores ven todas</field>
+        <field name="model_id" ref="model_banking_transaction"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_banking_manager')), (4, ref('group_banking_director'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+</odoo>

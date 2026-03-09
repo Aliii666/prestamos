@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vista de Lista de Configuración de Intereses -->
+    <record id="view_banking_interest_config_list" model="ir.ui.view">
+        <field name="name">banking.interest.config.list</field>
+        <field name="model">banking.interest.config</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="account_type"/>
+                <field name="interest_rate"/>
+                <field name="calculation_method"/>
+                <field name="minimum_balance"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <button name="apply_to_accounts" string="Aplicar a Cuentas" type="object" 
+                        icon="fa-check" groups="eps_banking.group_banking_manager"
+                        confirm="¿Está seguro que desea aplicar esta configuración a todas las cuentas activas del tipo seleccionado?"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista de Formulario de Configuración de Intereses -->
+    <record id="view_banking_interest_config_form" model="ir.ui.view">
+        <field name="name">banking.interest.config.form</field>
+        <field name="model">banking.interest.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options='{"terminology": "archive"}'/>
+                        </button>
+                        <button name="apply_to_accounts" type="object" class="oe_stat_button" icon="fa-check"
+                                groups="eps_banking.group_banking_manager">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Aplicar</span>
+                                <span class="o_stat_text">a Cuentas</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nombre de la Configuración"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="account_type"/>
+                            <field name="interest_rate"/>
+                            <field name="calculation_method"/>
+                            <field name="compounding_frequency" 
+                                   invisible="calculation_method != 'compound'"/>
+                        </group>
+                        <group>
+                            <field name="minimum_balance" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="interest_account_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista de Búsqueda de Configuración de Intereses -->
+    <record id="view_banking_interest_config_search" model="ir.ui.view">
+        <field name="name">banking.interest.config.search</field>
+        <field name="model">banking.interest.config</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="account_type"/>
+                <filter string="Activas" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archivadas" name="inactive" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Ahorros" name="savings" domain="[('account_type', '=', 'savings')]"/>
+                <filter string="Corriente" name="checking" domain="[('account_type', '=', 'checking')]"/>
+                <filter string="Empresarial" name="business" domain="[('account_type', '=', 'business')]"/>
+                <separator/>
+                <filter string="Interés Simple" name="simple" domain="[('calculation_method', '=', 'simple')]"/>
+                <filter string="Interés Compuesto" name="compound" domain="[('calculation_method', '=', 'compound')]"/>
+                <group>
+                    <filter string="Tipo de Cuenta" name="group_type" context="{'group_by': 'account_type'}"/>
+                    <filter string="Método de Cálculo" name="group_method" context="{'group_by': 'calculation_method'}"/>
+                    <filter string="Compañía" name="group_company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Vista Kanban de Configuración de Intereses -->
+    <record id="view_banking_interest_config_kanban" model="ir.ui.view">
+        <field name="name">banking.interest.config.kanban</field>
+        <field name="model">banking.interest.config</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="account_type"/>
+                <field name="interest_rate"/>
+                <field name="calculation_method"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title"><field name="name"/></strong><br/>
+                                    <span class="badge text-bg-info"><field name="account_type"/></span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <strong>Tasa: <field name="interest_rate"/>%</strong><br/>
+                                Método: <field name="calculation_method"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Acción de Configuración de Intereses -->
+    <record id="action_banking_interest_config" model="ir.actions.act_window">
+        <field name="name">Configuración de Intereses</field>
+        <field name="res_model">banking.interest.config</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear una nueva configuración de intereses
+            </p>
+            <p>
+                Configure tasas de interés y métodos de cálculo para diferentes tipos de cuentas.
+                Puede aplicar estas configuraciones a todas las cuentas activas del mismo tipo.
+            </p>
+        </field>
+    </record>
+
+</odoo>

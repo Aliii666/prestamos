@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_transactions" model="ir.actions.report">
+        <field name="name">Estado de Cuenta</field>
+        <field name="model">banking.transaction.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">eps_banking.report_transactions_template</field>
+        <field name="report_file">eps_banking.report_transactions_template</field>
+        <field name="binding_model_id" ref="model_banking_transaction_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_transactions_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">Reporte de Transacciones</h2>
+                        <br/>
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <strong>Cuenta Bancaria:</strong> <span t-field="doc.bank_account_id.name"/><br/>
+                            </div>
+                            <div class="col-6 text-right">
+                                <strong>Desde:</strong> <span t-field="doc.date_start"/><br/>
+                                <strong>Hasta:</strong> <span t-field="doc.date_end"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm table-bordered mt-4">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Referencia</th>
+                                    <th class="text-right">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="transactions" t-value="doc.env['banking.transaction'].search([
+                                    ('account_id', '=', doc.bank_account_id.id), 
+                                    ('date', '&gt;=', doc.date_start), 
+                                    ('date', '&lt;=', doc.date_end)
+                                ])"/>
+                                
+                                <tr t-foreach="transactions" t-as="tx">
+                                    <td><span t-field="tx.date"/></td>
+                                    <td><span t-field="tx.name"/></td>
+                                    <td class="text-right"><span t-field="tx.amount"/></td>
+                                </tr>
+                                <tr t-if="not transactions">
+                                    <td colspan="3" class="text-center text-muted">No hay transacciones en este rango de fechas.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
